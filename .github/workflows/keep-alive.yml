@@ -1,0 +1,11 @@
+name: keep-alive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping bot health URL so the free Render service does not spin down
+        run: curl -fsS --max-time 120 https://top-number-bot.onrender.com/ || true
