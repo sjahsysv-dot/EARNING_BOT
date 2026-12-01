@@ -505,8 +505,23 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif t == "🔴 LIVE TRAFFIC": await traffic_cmd(update, context)
     elif t == "🛠 ADMIN PANEL": await admin_cmd(update, context)
 
+def start_health_server():
+    """Tiny HTTP server so free Web Service hosts (Render / HF Spaces) keep the bot alive."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200); self.end_headers(); self.wfile.write(b"OK - bot running")
+        def log_message(self, *a):
+            pass
+
+    port = int(os.environ.get("PORT", "7860"))
+    threading.Thread(target=HTTPServer(("0.0.0.0", port), H).serve_forever, daemon=True).start()
+
 def main():
     init_db()
+    start_health_server()
     if not BOT_TOKEN:
         raise SystemExit("BOT_TOKEN set kora nai (.env ba server env e dao)")
     app = Application.builder().token(BOT_TOKEN).build()
